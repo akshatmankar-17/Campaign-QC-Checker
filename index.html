@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign Check Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --white:#FFFFFF; --bg:#F5F7FA; --navy:#172B4D; --navy-hover:#0F1F3A; --slate:#44546A; --blue:#3973C6;
+  --line:#E5E9F0; --ink:#202B3C; --muted:#758195;
+  --blue-soft:#EAF1FB; --navy-soft:#E9EDF5;
+  --ok:#1E7B52; --ok-soft:#E8F5EE; --warn:#8A5A00; --warn-soft:#FFF4DB; --bad:#B42318; --bad-soft:#FDECEA;
+  --r:12px; --r-sm:10px;
+  --shadow:0 1px 2px rgba(23,43,77,.04), 0 6px 20px rgba(23,43,77,.05);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.6 "Inter","Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:36px 24px 88px}
+
+/* ----- top bar and navigation ----- */
+.topbar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1040px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:28px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--navy);color:#fff}
+.logo svg{width:17px;height:17px}
+.brand-name{font-weight:600;color:var(--navy);letter-spacing:-.01em}
+.tabs{display:flex;gap:4px;align-self:stretch;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:0;padding:0 14px;
+  font:inherit;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;
+  transition:color .18s var(--ease)}
+.tab svg{width:16px;height:16px;flex:none}
+.tab:hover{color:var(--navy)}
+.tab::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px;background:var(--blue);
+  transform:scaleX(0);transition:transform .22s var(--ease)}
+.tab[aria-selected="true"]{color:var(--navy);font-weight:600}
+.tab[aria-selected="true"]::after{transform:scaleX(1)}
+.badge{min-width:22px;padding:0 7px;border-radius:999px;background:var(--bg);color:var(--slate);font-size:12px;font-weight:500;text-align:center;line-height:20px;
+  transition:background .18s,color .18s}
+.tab[aria-selected="true"] .badge{background:var(--navy);color:#fff}
+
+/* ----- page header ----- */
+header.top{margin-bottom:26px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px;font-weight:600;color:var(--navy);letter-spacing:-.02em}
+.steps{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:18px}
+.step{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--slate);font-weight:500}
+.step b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--navy-soft);color:var(--navy);font-size:12px;font-weight:600}
+
+/* ----- sections ----- */
+section[id^="panel-"]{animation:rise .32s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:18px;box-shadow:var(--shadow)}
+.card>h2{font-size:17px;font-weight:600;color:var(--navy);margin:0 0 4px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card>.lead{color:var(--muted);margin:0 0 6px;font-size:14px;max-width:680px}
+.group{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.group:first-of-type{margin-top:18px}
+.group>h3{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--slate);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px 28px}
+.wide{grid-column:1/-1}
+.field{min-width:0}
+label.lbl{display:block;font-weight:500;font-size:13.5px;color:var(--ink);margin-bottom:7px}
+.req{color:var(--blue);margin-left:3px}
+.hint{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.5}
+.hint.warn{color:var(--warn)}
+
+/* ----- inputs ----- */
+input[type=text],input[type=number],select,textarea{
+  width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--white);color:var(--ink);
+  font:inherit;font-size:14px;min-height:40px;
+  transition:border-color .15s,box-shadow .15s,background .15s}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23758195' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+input::placeholder,textarea::placeholder{color:#A3ADBC}
+input:hover,select:hover,textarea:hover{border-color:#CBD3DF}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(57,115,198,.16)}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:1 1 120px;min-width:0}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.checks label{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13.5px;color:var(--slate);padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--white);cursor:pointer;
+  transition:border-color .15s,background .15s,color .15s}
+.checks label:hover{border-color:#CBD3DF}
+.checks label:has(input:checked){background:var(--blue-soft);border-color:#BDD2EE;color:var(--navy)}
+.checks input{accent-color:var(--navy);width:15px;height:15px;margin:0}
+
+/* ----- chips ----- */
+.chip{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:500;background:var(--ok-soft);color:var(--ok)}
+.chip.neutral{background:var(--blue-soft);color:var(--blue)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* ----- buttons ----- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 18px;min-height:40px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--white);color:var(--ink);
+  font:inherit;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 1px 1px rgba(23,43,77,.04);
+  transition:background .18s,border-color .18s,box-shadow .18s,transform .12s var(--ease)}
+.btn:hover:not(:disabled){border-color:#CBD3DF;background:var(--bg)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+.btn.primary:hover:not(:disabled){background:var(--navy-hover);border-color:var(--navy-hover);box-shadow:0 4px 14px rgba(23,43,77,.22)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.link{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;font-size:13px;font-weight:500;padding:4px 8px;border-radius:8px;transition:background .15s,color .15s}
+.link:hover{background:var(--bad-soft);color:var(--bad)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button:focus-visible,summary:focus-visible,.tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+
+/* ----- summary ----- */
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0 4px}
+.stat{background:var(--bg);border-radius:var(--r);padding:14px 16px}
+.stat small{display:block;color:var(--muted);font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.stat span{display:block;font-weight:600;color:var(--navy);word-break:break-word}
+
+/* ----- rules tables ----- */
+table.rules{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+table.rules th,table.rules td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.rules th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500;padding-top:6px}
+table.rules td:first-child{width:36%;font-weight:600;color:var(--navy)}
+table.rules td:last-child{color:var(--slate)}
+table.rules tbody tr{transition:background .15s}
+table.rules tbody tr:hover{background:var(--bg)}
+table.rules tr:last-child td{border-bottom:0}
+.tag{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;font-size:11.5px;font-weight:500;background:var(--warn-soft);color:var(--warn);white-space:nowrap}
+.empty{color:var(--muted);padding:14px 0 4px;font-size:14px}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:var(--r);padding:12px 16px;margin-bottom:18px;font-size:13.5px}
+.note ul{margin:4px 0 0 18px;padding:0}
+
+/* ----- file preview ----- */
+details.file summary{cursor:pointer;font-weight:600;color:var(--navy);padding:4px 0;list-style:none;display:flex;align-items:center;gap:8px}
+details.file summary::-webkit-details-marker{display:none}
+details.file summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .2s var(--ease);margin-right:2px}
+details.file[open] summary::before{transform:rotate(45deg)}
+pre#out{background:var(--bg);border-radius:var(--r);padding:18px;overflow:auto;max-height:480px;
+  font:12.5px/1.65 ui-monospace,"SF Mono",Consolas,monospace;color:var(--slate);white-space:pre-wrap;word-break:break-word;margin:12px 0 0}
+.filebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.filebar .hint{margin:0}
+.foot{color:var(--muted);font-size:12.5px;margin-top:26px;max-width:760px}
+
+/* ----- help drawer ----- */
+.help-btn{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--white);
+  color:var(--slate);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.help-btn svg{width:16px;height:16px}
+.help-btn:hover{border-color:#CBD3DF;color:var(--navy);background:var(--bg)}
+.help-btn:focus-visible,.icon-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(23,43,77,.28);opacity:0;pointer-events:none;transition:opacity .22s var(--ease)}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:min(380px,100%);background:var(--white);border-left:1px solid var(--line);
+  box-shadow:-12px 0 40px rgba(23,43,77,.12);padding:22px 24px 28px;overflow-y:auto;
+  transform:translateX(100%);visibility:hidden;transition:transform .26s var(--ease),visibility 0s .26s}
+.drawer.open{transform:none;visibility:visible;transition:transform .26s var(--ease),visibility 0s}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.drawer-head h2{margin:0;font-size:17px;font-weight:600;color:var(--navy);letter-spacing:-.01em}
+.icon-btn{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}
+.icon-btn:hover{background:var(--bg);color:var(--navy)}
+.icon-btn svg{width:18px;height:18px}
+.help-sec{padding:16px 0;border-top:1px solid var(--line)}
+.help-sec:first-of-type{border-top:0;padding-top:0}
+.help-sec h3{margin:0 0 8px;font-size:13.5px;font-weight:600;color:var(--navy)}
+.help-sec ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:13.5px;color:var(--slate);line-height:1.5}
+.help-sec li::marker{color:var(--blue)}
+.help-sec em{font-style:normal;font-weight:500;color:var(--ink)}
+@media (max-width:720px){ .help-btn span{display:none} .help-btn{padding:8px} }
+@media (max-width:720px){
+  .wrap{padding:24px 16px 64px}
+  .topbar-in{padding:0 16px;gap:14px}
+  .brand-name{display:none}
+  .card{padding:20px 18px;border-radius:12px}
+  h1{font-size:24px}
+  table.rules td:first-child{width:auto}
+  .tab{padding:0 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+      <span class="brand-name">Campaign Checker</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-campaign" aria-selected="true" data-tab="campaign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Campaign <span class="badge" id="n-campaign">0</span></button>
+      <button class="tab" role="tab" id="tab-adset" aria-selected="false" data-tab="adset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Ad sets <span class="badge" id="n-adset">0</span></button>
+      <button class="tab" role="tab" id="tab-ad" aria-selected="false" data-tab="ad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/></svg>Ads <span class="badge" id="n-ad">0</span></button>
+      <button class="tab" role="tab" id="tab-output" aria-selected="false" data-tab="output"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5 11.5 14 16 9"/><rect x="4" y="3" width="16" height="18" rx="3"/></svg>Review and copy</button>
+    </nav>
+    <button class="help-btn" type="button" id="help-open" aria-controls="help-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7"/><path d="M12 17h.01"/></svg>
+      <span>How to use</span>
+    </button>
+  </div>
+</header>
+<div class="wrap">
+  <header class="top">
+    <h1>Campaign Check Builder</h1>
+    <div class="steps">
+      <span class="step"><b>1</b> Choose the campaign</span>
+      <span class="step"><b>2</b> Set the rules</span>
+      <span class="step"><b>3</b> Copy the file</span>
+    </div>
+  </header>
+
+  <section id="panel-campaign"></section>
+  <section id="panel-adset" hidden></section>
+  <section id="panel-ad" hidden></section>
+  <section id="panel-output" hidden>
+    <div id="out-warn"></div>
+    <div class="card">
+      <h2>Your check</h2>
+      <div class="sumgrid" id="summary"></div>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn primary js-copy" id="btn-copy">Copy file</button>
+        <button class="btn" id="btn-download">Download .txt</button>
+        <button class="btn" id="btn-reset">Reset everything</button>
+      </div>
+    </div>
+    <div id="review"></div>
+    <div class="card">
+      <details class="file" open>
+        <summary>File for Claude (what gets copied)</summary>
+        <div class="filebar">
+          <button class="btn primary js-copy" type="button" id="btn-copy2">Copy file for Claude</button>
+          <span class="hint" id="copy-hint"></span>
+        </div>
+        <pre id="out"></pre>
+      </details>
+    </div>
+  </section>
+
+  <p class="foot">Settings left on "Any" are not checked. Option values tagged "unverified value" have not been confirmed against live Meta data, and the checking chat is told to confirm them before reporting a failure. Some ad settings, such as multi-advertiser ads and deep links, may not be readable through the Meta tools. The check reports CAN'T VERIFY for those instead of guessing. Value rules are not included.</p>
+</div>
+
+<div class="scrim" id="help-scrim"></div>
+<aside class="drawer" id="help-drawer" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-hidden="true">
+  <div class="drawer-head">
+    <h2 id="help-title">How to use</h2>
+    <button class="icon-btn" type="button" id="help-close" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="help-sec">
+    <h3>Campaign tab</h3>
+    <ul>
+      <li>Enter the campaign name exactly as in Ads Manager</li>
+      <li>Choose active or all ad sets</li>
+    </ul>
+  </div>
+  <div class="help-sec">
+    <h3>Set rules</h3>
+    <ul>
+      <li>Use the Campaign, Ad sets and Ads tabs</li>
+      <li>Leave a setting on <em>Any</em> to skip it</li>
+      <li>Blank name means every ad set or ad</li>
+    </ul>
+  </div>
+  <div class="help-sec">
+    <h3>Review and copy</h3>
+    <ul>
+      <li>Check the summary</li>
+      <li>Click <em>Copy file</em></li>
+    </ul>
+  </div>
+  <div class="help-sec">
+    <h3>In Claude</h3>
+    <ul>
+      <li>Open a new chat with the Meta Ads connection</li>
+      <li>Paste the file and send (read-only)</li>
+      <li>✅ pass &nbsp;·&nbsp; ❌ fail &nbsp;·&nbsp; ⚠️ can't verify</li>
+    </ul>
+  </div>
+  <div class="help-sec">
+    <h3>Good to know</h3>
+    <ul>
+      <li>Settings are saved in this browser</li>
+      <li>For URLs, any one listed link passes</li>
+      <li>Add more blocks for different rules</li>
+    </ul>
+  </div>
+</aside>
+
+<script src="snapshot.js"></script>
+<script>
+(function(){
+"use strict";
+
+var SNAP = (window.META_SNAPSHOT && Array.isArray(window.META_SNAPSHOT.accounts)) ? window.META_SNAPSHOT : null;
+
+var o = function(l, v, ok){ return {l:l, v:v, ok: ok !== false}; };
+
+var MODES = {
+  any:     "Any (don't check)",
+  exactly: "Exactly these",
+  include: "Must include these",
+  none:    "None of these"
+};
+var MODE_TEXT = {exactly:"Exactly", include:"Must include", none:"Must not include"};
+
+/* ---------- schema ---------- */
+var TARGET = [
+  {id:"adAccount", type:"text", skipRule:true},
+  {id:"name", type:"text", skipRule:true},
+  {id:"adsetScope", type:"select", noAny:true, def:"active", skipRule:true,
+   opts:[o("Active ad sets only","active"), o("All ad sets (including paused)","all")]}
+];
+
+var CAMPAIGN_RULES = [
+  {id:"objective", group:"Campaign setup", type:"select", label:"Campaign objective", api:"objective", opts:[
+    o("Awareness","OUTCOME_AWARENESS"), o("Traffic","OUTCOME_TRAFFIC",false), o("Engagement","OUTCOME_ENGAGEMENT"),
+    o("Leads","OUTCOME_LEADS"), o("App promotion","OUTCOME_APP_PROMOTION",false), o("Sales","OUTCOME_SALES")]},
+  {id:"buying_type", group:"Campaign setup", type:"select", label:"Buying type", api:"buying_type", opts:[
+    o("Auction","AUCTION"), o("Reservation","RESERVED")]},
+  {id:"status", group:"Campaign setup", type:"select", label:"Status", api:"effective_status", opts:[o("Active","ACTIVE"), o("Paused","PAUSED")]},
+  {id:"name_contains", group:"Campaign setup", type:"text", label:"Campaign name must contain", api:"name", rule:"contains", hint:"Optional. Example: ATC"},
+  {id:"budget_level", group:"Budget and bidding", type:"select", label:"Budget level", api:"campaign daily_budget / lifetime_budget (absent means ad set budget)", opts:[
+    o("Ad set budget (no campaign-level budget)","ADSET_BUDGET"), o("Campaign budget (Advantage+ campaign budget)","CAMPAIGN_BUDGET")]},
+  {id:"bid_strategy", group:"Budget and bidding", type:"select", label:"Bid strategy (campaign level)", api:"bid_strategy (campaign)",
+   hint:"Only set at campaign level when a campaign budget is used. If it is not returned, the check reports CAN'T VERIFY.", opts:[
+    o("Highest volume","Highest volume"), o("Cost per result goal","COST_CAP",false), o("Bid cap","LOWEST_COST_WITH_BID_CAP",false),
+    o("ROAS goal","LOWEST_COST_WITH_MIN_ROAS",false), o("Highest value","HIGHEST_VALUE",false)]}
+];
+var CAMPAIGN_ALL = TARGET.concat(CAMPAIGN_RULES);
+
+var ADSET = [
+  {id:"name", group:"Which ad set", type:"text", label:"Ad set name", skipRule:true,
+   hint:"Leave blank to apply this block to every ad set in the campaign."},
+  {id:"nameMatch", group:"Which ad set", type:"select", label:"Name match", noAny:true, def:"exact", skipRule:true,
+   opts:[o("Exact name","exact"), o("Name contains","contains")]},
+
+  {id:"optimization_goal", group:"Goal and bidding", type:"select", label:"Performance goal", api:"optimization_goal", opts:[
+    o("Conversions (Maximise number of conversions)","OFFSITE_CONVERSIONS"),
+    o("Conversion value (Maximise value of conversions)","VALUE"),
+    o("Reach (Maximise reach / daily unique reach)","REACH"),
+    o("Impressions","IMPRESSIONS"), o("Ad recall lift","AD_RECALL_LIFT"), o("ThruPlay","THRUPLAY"),
+    o("2-second continuous video plays","TWO_SECOND_CONTINUOUS_VIDEO_VIEWS"), o("Link clicks","LINK_CLICKS"),
+    o("Landing page views","LANDING_PAGE_VIEWS"), o("Leads","LEAD_GENERATION"), o("Conversion leads","QUALITY_LEAD"),
+    o("Conversations","CONVERSATIONS"), o("App installs","APP_INSTALLS"), o("Calls","QUALITY_CALL"),
+    o("Event responses","EVENT_RESPONSES"), o("Page likes","PAGE_LIKES"), o("Post engagement","POST_ENGAGEMENT"),
+    o("Reminders set","REMINDERS_SET"), o("Instagram profile visits","VISIT_INSTAGRAM_PROFILE")]},
+  {id:"conversion_event", group:"Goal and bidding", type:"select", label:"Conversion event", api:"promoted_object.custom_event_type", opts:[
+    o("Add to cart","ADD_TO_CART"), o("Purchase","PURCHASE"),
+    o("Initiate checkout","INITIATED_CHECKOUT",false), o("View content","CONTENT_VIEW",false), o("Lead","LEAD",false),
+    o("Complete registration","COMPLETE_REGISTRATION",false), o("Add payment info","ADD_PAYMENT_INFO",false),
+    o("Add to wishlist","ADD_TO_WISHLIST",false), o("Search","SEARCH",false), o("Contact","CONTACT",false),
+    o("Subscribe","SUBSCRIBE",false), o("Start trial","START_TRIAL",false), o("Other","OTHER",false)]},
+  {id:"bid_strategy", group:"Goal and bidding", type:"select", label:"Bid strategy", api:"bid_strategy (ad set)", opts:[
+    o("Highest volume","Highest volume"), o("Cost per result goal","COST_CAP",false), o("Bid cap","LOWEST_COST_WITH_BID_CAP",false),
+    o("ROAS goal","LOWEST_COST_WITH_MIN_ROAS",false), o("Highest value","HIGHEST_VALUE",false)]},
+  {id:"billing_event", group:"Goal and bidding", type:"select", label:"Billing event (you are charged for)", api:"billing_event", opts:[
+    o("Impressions","IMPRESSIONS"), o("Link clicks","LINK_CLICKS",false), o("ThruPlay","THRUPLAY",false)]},
+  {id:"attribution", group:"Goal and bidding", type:"select", label:"Attribution window", api:"attribution_setting", opts:[
+    o("1-day click","1d_click"), o("7-day click","7d_click"), o("1-day click or 1-day view","1d_view_1d_click"),
+    o("7-day click or 1-day view","1d_view_7d_click"), o("SKAdNetwork","skan"), o("Incremental attribution","incrementality")]},
+  {id:"product_set", group:"Goal and bidding", type:"textmode", label:"Product set", api:"promoted_object.product_set_id",
+   hint:"Enter a product set ID. If you enter a name, the check will try to resolve it through the catalogue tools."},
+
+  {id:"daily_budget", group:"Budget and schedule", type:"range", label:"Daily budget", api:"daily_budget", hint:"Amounts are in the ad account's currency."},
+  {id:"end_date", group:"Budget and schedule", type:"select", label:"End date", api:"end_time", mayNotVerify:true, opts:[
+    o("Must be set","SET"), o("Must not be set (runs continuously)","NOT_SET")]},
+
+  {id:"cities", group:"Audience", type:"list", label:"Cities", api:"targeting.geo_locations.cities", splitComma:true,
+   hint:"Paste city names, one per line or comma separated."},
+  {id:"aud_in", group:"Audience", type:"list", label:"Included custom audiences", api:"targeting.custom_audiences",
+   hint:"Paste audience names or IDs, one per line."},
+  {id:"aud_ex", group:"Audience", type:"list", label:"Excluded custom audiences", api:"targeting.excluded_custom_audiences",
+   hint:"Paste audience names or IDs, one per line."},
+  {id:"age", group:"Audience", type:"age", label:"Age range", api:"targeting.age_min / age_max", hint:"A maximum of 65 means 65+."},
+  {id:"gender", group:"Audience", type:"select", label:"Gender", api:"targeting.genders (absent means all genders)", mayNotVerify:true, opts:[
+    o("All genders","ALL"), o("Men only","MEN"), o("Women only","WOMEN")]},
+  {id:"adv_audience", group:"Audience", type:"select", label:"Advantage+ audience", api:"targeting.targeting_automation.advantage_audience", opts:[
+    o("On","ON"), o("Off","OFF")]},
+
+  {id:"platforms", group:"Placements and delivery", type:"multi", label:"Platforms", api:"targeting.publisher_platforms", opts:[
+    o("Facebook","facebook"), o("Instagram","instagram"), o("Audience Network","audience_network",false), o("Messenger","messenger",false)]},
+  {id:"devices", group:"Placements and delivery", type:"select", label:"Devices", api:"targeting.device_platforms", opts:[
+    o("All devices (mobile and desktop)","ALL"), o("Mobile only","MOBILE"), o("Desktop only","DESKTOP")]},
+  {id:"placement_mode", group:"Placements and delivery", type:"select", label:"Placement selection", api:"targeting (publisher platforms / positions present or absent)", mayNotVerify:true, opts:[
+    o("Advantage+ placements (automatic)","AUTOMATIC"), o("Manual placements","MANUAL")]},
+  {id:"positions", group:"Placements and delivery", type:"list", label:"Placement positions", api:"targeting.facebook_positions / instagram_positions", splitComma:true,
+   hint:"Position names such as feed, story, reels, profile_feed, stream. Use \"None of these\" to check excluded placements."},
+  {id:"frequency", group:"Placements and delivery", type:"freq", label:"Frequency cap", api:"frequency_control_specs", mayNotVerify:true},
+  {id:"learning", group:"Placements and delivery", type:"select", label:"Learning status", api:"learning_stage_info.status", opts:[
+    o("Learning","LEARNING"), o("Learning limited","FAIL"), o("Learning completed","SUCCESS")]}
+];
+
+var AD = [
+  {id:"name", group:"Which ad", type:"text", label:"Ad name", skipRule:true,
+   hint:"Leave blank to apply this block to every ad in the campaign."},
+  {id:"nameMatch", group:"Which ad", type:"select", label:"Name match", noAny:true, def:"exact", skipRule:true,
+   opts:[o("Exact name","exact"), o("Name contains","contains")]},
+
+  {id:"creative_media", group:"Creative", type:"select", label:"Creative media", api:"creative image_hash / image_url / video_id / thumbnail_url (catalogue creatives take media from the catalogue)",
+   hint:"Catalogue ads have no uploaded media, so they are reported as catalogue-sourced.", mayNotVerify:true, opts:[
+    o("Must be present","PRESENT")]},
+  {id:"ad_product_set", group:"Creative", type:"textmode", label:"Product set", api:"creative product_set_id",
+   hint:"Enter a product set ID, or choose Must be set."},
+
+  {id:"headline", group:"Text", type:"textcheck", label:"Headline", api:"creative title (or asset_feed_spec titles / carousel card names)"},
+  {id:"primary_text", group:"Text", type:"textcheck", label:"Primary text", api:"creative body (or asset_feed_spec bodies)"},
+  {id:"ad_description", group:"Text", type:"textcheck", label:"Description", api:"creative description (or asset_feed_spec descriptions)",
+   hint:"A stored description may not be shown in every placement. The check confirms what is stored."},
+
+  {id:"website_url", group:"Destination", type:"urlcheck", label:"Website URL", api:"creative link_url (or asset_feed_spec link_urls)",
+   hint:"Most ads in one ad set share the same URL. Use Same on every ad, or list the accepted URLs."},
+  {id:"deeplink", group:"Destination", type:"urlcheck", label:"Deep link", api:"deep link in the creative's call-to-action data", mayNotVerify:true,
+   hint:"Found under Destination > Deep link in Ads Manager."},
+  {id:"cta", group:"Destination", type:"select", label:"Call to action", api:"creative call_to_action_type", opts:[
+    o("Must be set (any button)","ANY_SET"),
+    o("Shop now","SHOP_NOW",false), o("Learn more","LEARN_MORE",false), o("Sign up","SIGN_UP",false), o("Buy now","BUY_NOW",false),
+    o("Order now","ORDER_NOW",false), o("Get offer","GET_OFFER",false), o("Book now","BOOK_TRAVEL",false), o("Contact us","CONTACT_US",false),
+    o("Download","DOWNLOAD",false), o("Subscribe","SUBSCRIBE",false), o("Apply now","APPLY_NOW",false), o("Get quote","GET_QUOTE",false),
+    o("Install now","INSTALL_MOBILE_APP",false), o("Watch more","WATCH_MORE",false), o("See menu","SEE_MENU",false),
+    o("No button","NO_BUTTON",false)],
+   hint:"Option values are unverified. The check confirms the real value before reporting a failure."},
+  {id:"utm", group:"Destination", type:"select", label:"UTM parameters", api:"creative url_tags (or utm_ parameters in the link URL)", opts:[
+    o("Must not be empty","NOT_EMPTY")]},
+
+  {id:"fb_page", group:"Identity and settings", type:"select", label:"Facebook Page", api:"creative page_id", opts:[
+    o("Must be connected","CONNECTED")]},
+  {id:"ig_account", group:"Identity and settings", type:"select", label:"Instagram account", api:"creative instagram_user_id",
+   hint:"Leave on Any for Facebook-only ads.", opts:[o("Must be connected","CONNECTED")]},
+  {id:"multi_adv", group:"Identity and settings", type:"select", label:"Multi-advertiser ads", api:"multi-advertiser ads setting on the ad", mayNotVerify:true, opts:[
+    o("On","ON"), o("Off","OFF")]}
+];
+
+/* ---------- state ---------- */
+var STORE_KEY = "campaignCheckBuilder.v2";
+
+function defaultFor(f){
+  switch(f.type){
+    case "text": return "";
+    case "select": return f.noAny ? f.def : "";
+    case "list": return {mode:"any", text:""};
+    case "multi": return {mode:"any", sel:[]};
+    case "range": return {mode:"any", a:"", b:""};
+    case "textmode": return {mode:"any", text:""};
+    case "freq": return {mode:"any", n:"2", d:"7"};
+    case "age": return {mode:"any", min:"22", max:"65"};
+    case "textcheck": return {mode:"any", text:""};
+    case "urlcheck": return {mode:"any", text:"", match:"exact"};
+  }
+}
+function blankStore(fields){
+  var s = {};
+  fields.forEach(function(f){ s[f.id] = defaultFor(f); });
+  return s;
+}
+function merge(fields, saved){
+  var s = blankStore(fields);
+  if(saved && typeof saved === "object"){
+    fields.forEach(function(f){ if(saved[f.id] !== undefined) s[f.id] = saved[f.id]; });
+  }
+  return s;
+}
+var state = {campaign: blankStore(CAMPAIGN_ALL), adsets: [blankStore(ADSET)], ads: [blankStore(AD)]};
+
+function load(){
+  try{
+    var raw = window.localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    var saved = JSON.parse(raw);
+    state.campaign = merge(CAMPAIGN_ALL, saved.campaign);
+    var arr = Array.isArray(saved.adsets) && saved.adsets.length ? saved.adsets : [{}];
+    state.adsets = arr.map(function(a){ return merge(ADSET, a); });
+    var arrAds = Array.isArray(saved.ads) && saved.ads.length ? saved.ads : [{}];
+    state.ads = arrAds.map(function(a){ return merge(AD, a); });
+  }catch(e){}
+}
+function save(){
+  try{ window.localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- dom helpers ---------- */
+function el(tag, attrs){
+  var e = document.createElement(tag);
+  attrs = attrs || {};
+  Object.keys(attrs).forEach(function(k){
+    var v = attrs[k];
+    if(v === false || v == null) return;
+    if(k === "class") e.className = v;
+    else if(k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  });
+  for(var i = 2; i < arguments.length; i++){
+    var kids = [].concat(arguments[i]);
+    kids.forEach(function(kid){
+      if(kid == null) return;
+      e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    });
+  }
+  return e;
+}
+function modeSelect(store, id, modes, onChange){
+  var s = el("select", {"aria-label":"Mode"});
+  Object.keys(modes).forEach(function(k){
+    var op = el("option", {value:k}, modes[k]);
+    if(store[id].mode === k) op.selected = true;
+    s.append(op);
+  });
+  s.addEventListener("change", function(){ store[id].mode = s.value; changed(); onChange(); });
+  return s;
+}
+
+var uid = 0;
+function renderField(f, store){
+  var inputId = "f" + (++uid);
+  var wide = f.type === "list" || f.type === "multi" || f.type === "urlcheck";
+  var wrap = el("div", {class:"field" + (wide ? " wide" : "")});
+  wrap.append(el("label", {class:"lbl", for:inputId}, f.label));
+  var body = el("div");
+  wrap.append(body);
+
+  function draw(){
+    body.textContent = "";
+    var v = store[f.id];
+    if(f.type === "text"){
+      var t = el("input", {type:"text", id:inputId, value:v, autocomplete:"off"});
+      t.addEventListener("input", function(){ store[f.id] = t.value; changed(); });
+      body.append(t);
+    } else if(f.type === "select"){
+      var s = el("select", {id:inputId});
+      if(!f.noAny) s.append(el("option", {value:""}, "Any (don't check)"));
+      f.opts.forEach(function(op){
+        var e = el("option", {value:op.v}, op.l);
+        if(v === op.v) e.selected = true;
+        s.append(e);
+      });
+      s.addEventListener("change", function(){ store[f.id] = s.value; changed(); });
+      body.append(s);
+    } else if(f.type === "list" || f.type === "textmode"){
+      var modes = f.type === "list" ? MODES : {any:MODES.any, set:"Must be set", equals:"Must equal"};
+      var ms = modeSelect(store, f.id, modes, draw);
+      ms.id = inputId;
+      body.append(ms);
+      if(v.mode !== "any" && v.mode !== "set"){
+        var ta = f.type === "list"
+          ? el("textarea", {placeholder:"One per line"}, v.text)
+          : el("input", {type:"text", value:v.text, placeholder:"Product set ID"});
+        ta.style.marginTop = "8px";
+        ta.addEventListener("input", function(){ store[f.id].text = ta.value; changed(); });
+        body.append(ta);
+      }
+    } else if(f.type === "multi"){
+      var ms2 = modeSelect(store, f.id, MODES, draw);
+      ms2.id = inputId;
+      body.append(ms2);
+      if(v.mode !== "any"){
+        var box = el("div", {class:"checks"});
+        f.opts.forEach(function(op){
+          var cb = el("input", {type:"checkbox"});
+          cb.checked = v.sel.indexOf(op.v) >= 0;
+          cb.addEventListener("change", function(){
+            var i = store[f.id].sel.indexOf(op.v);
+            if(cb.checked && i < 0) store[f.id].sel.push(op.v);
+            if(!cb.checked && i >= 0) store[f.id].sel.splice(i, 1);
+            changed();
+          });
+          box.append(el("label", {}, cb, op.l));
+        });
+        body.append(box);
+      }
+    } else if(f.type === "range"){
+      var rm = {any:MODES.any, exactly:"Exactly", between:"Between", min:"At least", max:"At most"};
+      var rs = modeSelect(store, f.id, rm, draw);
+      rs.id = inputId;
+      body.append(rs);
+      if(v.mode !== "any"){
+        var row = el("div", {class:"row"});
+        var a = el("input", {type:"number", min:"0", step:"any", value:v.a, placeholder: v.mode === "between" ? "From" : "Amount"});
+        a.addEventListener("input", function(){ store[f.id].a = a.value; changed(); });
+        row.append(a);
+        if(v.mode === "between"){
+          var b = el("input", {type:"number", min:"0", step:"any", value:v.b, placeholder:"To"});
+          b.addEventListener("input", function(){ store[f.id].b = b.value; changed(); });
+          row.append(b);
+        }
+        body.append(row);
+      }
+    } else if(f.type === "age"){
+      var am = {any:MODES.any, exact:"Exactly this range"};
+      var as = modeSelect(store, f.id, am, draw);
+      as.id = inputId;
+      body.append(as);
+      if(v.mode !== "any"){
+        var r2 = el("div", {class:"row"});
+        var mn = el("input", {type:"number", min:"13", max:"65", value:v.min, placeholder:"Min age"});
+        var mx = el("input", {type:"number", min:"13", max:"65", value:v.max, placeholder:"Max age"});
+        mn.addEventListener("input", function(){ store[f.id].min = mn.value; changed(); });
+        mx.addEventListener("input", function(){ store[f.id].max = mx.value; changed(); });
+        r2.append(mn, mx);
+        body.append(r2);
+      }
+    } else if(f.type === "textcheck"){
+      var tm = {any:MODES.any, filled:"Must not be empty", equals:"Must equal this text"};
+      var tms = modeSelect(store, f.id, tm, draw);
+      tms.id = inputId;
+      body.append(tms);
+      if(v.mode === "equals"){
+        var tt = el("textarea", {placeholder:"Expected text"}, v.text);
+        tt.style.marginTop = "8px";
+        tt.addEventListener("input", function(){ store[f.id].text = tt.value; changed(); });
+        body.append(tt);
+      }
+    } else if(f.type === "urlcheck"){
+      var um = {any:MODES.any, filled:"Must not be empty", same:"Same on every ad in this block", equals:"Must equal one of these"};
+      var ums = modeSelect(store, f.id, um, draw);
+      ums.id = inputId;
+      body.append(ums);
+      if(v.mode === "equals"){
+        var ut = el("textarea", {placeholder:"One URL per line. Any one of them is accepted."}, v.text);
+        ut.style.marginTop = "8px";
+        ut.addEventListener("input", function(){ store[f.id].text = ut.value; changed(); });
+        body.append(ut);
+        var mt = el("select", {"aria-label":"Match type"});
+        [["exact","Exact match"],["prefix","Starts with (ignores extra tracking parameters)"]].forEach(function(p){
+          var op = el("option", {value:p[0]}, p[1]);
+          if(v.match === p[0]) op.selected = true;
+          mt.append(op);
+        });
+        mt.style.marginTop = "8px";
+        mt.addEventListener("change", function(){ store[f.id].match = mt.value; changed(); });
+        body.append(mt);
+      }
+    } else if(f.type === "freq"){
+      var fm = {any:MODES.any, none:"No frequency cap", cap:"Cap of N impressions every D days"};
+      var fs = modeSelect(store, f.id, fm, draw);
+      fs.id = inputId;
+      body.append(fs);
+      if(v.mode === "cap"){
+        var r3 = el("div", {class:"row"});
+        var n = el("input", {type:"number", min:"1", value:v.n, placeholder:"Impressions"});
+        var d = el("input", {type:"number", min:"1", value:v.d, placeholder:"Days"});
+        n.addEventListener("input", function(){ store[f.id].n = n.value; changed(); });
+        d.addEventListener("input", function(){ store[f.id].d = d.value; changed(); });
+        r3.append(n, d);
+        body.append(r3);
+      }
+    }
+  }
+  draw();
+  if(f.hint) wrap.append(el("div", {class:"hint"}, f.hint));
+  if(f.mayNotVerify) wrap.append(el("div", {class:"hint warn"}, "May not be readable through the Meta tools. The check will say CAN'T VERIFY if so."));
+  return wrap;
+}
+
+function renderGroups(fields, store){
+  var order = [], byGroup = {};
+  fields.forEach(function(f){
+    if(!byGroup[f.group]){ byGroup[f.group] = []; order.push(f.group); }
+    byGroup[f.group].push(f);
+  });
+  return order.map(function(g){
+    var grid = el("div", {class:"grid"});
+    byGroup[g].forEach(function(f){ grid.append(renderField(f, store)); });
+    return el("div", {class:"group"}, el("h3", {}, g), grid);
+  });
+}
+
+/* ---------- account and campaign pickers ---------- */
+function findAccount(value){
+  if(!SNAP || !value) return null;
+  return SNAP.accounts.filter(function(a){ return a.id === value; })[0] || null;
+}
+function acctLabel(a){
+  return (a.name || "(unnamed account)") + " (" + a.id + ")";
+}
+function renderTarget(){
+  var c = state.campaign;
+  var card = el("div", {class:"card"});
+  card.append(el("h2", {}, "Which campaign?"));
+  card.append(el("p", {class:"lead"}, SNAP
+    ? "Pick an account, then pick a campaign from the list or type a name. Lists come from a snapshot taken on " + SNAP.generated + "."
+    : "Type the account and the exact campaign name as shown in Ads Manager."));
+  var grid = el("div", {class:"grid"});
+
+  /* account */
+  var acctWrap = el("div", {class:"field"});
+  acctWrap.append(el("label", {class:"lbl", for:"t-acct"}, "Ad account", SNAP ? el("span", {class:"req"}, "*") : null));
+  var acctInput;
+  if(SNAP){
+    acctInput = el("select", {id:"t-acct"});
+    acctInput.append(el("option", {value:""}, "Choose an account"));
+    SNAP.accounts.forEach(function(a){
+      var op = el("option", {value:a.id}, acctLabel(a) + (a.enabled ? "" : " - Ads MCP not enabled"));
+      if(!a.enabled) op.disabled = true;
+      if(c.adAccount === a.id) op.selected = true;
+      acctInput.append(op);
+    });
+    acctInput.addEventListener("change", function(){ c.adAccount = acctInput.value; changed(); refreshCampaigns(); });
+  } else {
+    acctInput = el("input", {type:"text", id:"t-acct", value:c.adAccount, autocomplete:"off", placeholder:"Account name or ID (optional)"});
+    acctInput.addEventListener("input", function(){ c.adAccount = acctInput.value; changed(); });
+  }
+  acctWrap.append(acctInput);
+  grid.append(acctWrap);
+
+  /* campaign */
+  var campWrap = el("div", {class:"field"});
+  campWrap.append(el("label", {class:"lbl", for:"t-camp"}, "Campaign name", el("span", {class:"req"}, "*")));
+  var campInput = el("input", {type:"text", id:"t-camp", value:c.name, autocomplete:"off", list:"campaign-list", placeholder: SNAP ? "Choose or type a campaign name" : "Exact campaign name"});
+  var dl = el("datalist", {id:"campaign-list"});
+  campInput.addEventListener("input", function(){ c.name = campInput.value; changed(); refreshMatch(); });
+  var matchBox = el("div");
+  campWrap.append(campInput, dl, matchBox);
+  grid.append(campWrap);
+
+  /* scope */
+  var scopeField = {id:"adsetScope", type:"select", label:"Ad sets to check", noAny:true, opts:TARGET[2].opts};
+  grid.append(renderField(scopeField, c));
+
+  card.append(grid);
+
+  function refreshCampaigns(){
+    dl.textContent = "";
+    var a = findAccount(c.adAccount);
+    if(a){
+      a.campaigns.forEach(function(x){
+        dl.append(el("option", {value:x[1], label:x[2]}));
+      });
+    }
+    refreshMatch();
+  }
+  function refreshMatch(){
+    matchBox.textContent = "";
+    if(!SNAP) return;
+    var a = findAccount(c.adAccount);
+    var name = (c.name || "").trim();
+    if(!a){ matchBox.append(el("div", {class:"hint"}, "Choose an account to see its campaigns.")); return; }
+    if(!a.campaigns.length){
+      matchBox.append(el("div", {class:"hint"}, "No campaigns in the snapshot for this account. Type a name instead."));
+      return;
+    }
+    if(!name){
+      matchBox.append(el("div", {class:"hint"}, a.campaigns.length + " campaigns in the snapshot. Click the box to see them, or type to filter."));
+      return;
+    }
+    var m = a.campaigns.filter(function(x){ return x[1] === name; })[0];
+    if(m) matchBox.append(el("span", {class:"chip"}, "Found in snapshot: " + m[2].toLowerCase() + ", ID " + m[0]));
+    else matchBox.append(el("span", {class:"chip warn"}, "Not in the snapshot. The check will look it up by name."));
+  }
+  refreshCampaigns();
+  return card;
+}
+
+/* ---------- rules ---------- */
+function splitList(text, comma){
+  var re = comma ? /[\n,;]+/ : /[\n;]+/;
+  return text.split(re).map(function(x){ return x.trim(); }).filter(Boolean);
+}
+function ruleFor(f, store){
+  if(f.skipRule) return null;
+  var v = store[f.id], r = null;
+  switch(f.type){
+    case "text":
+      if(v && v.trim()) r = {expected:v.trim(), compare: f.rule || "equals"};
+      break;
+    case "select":
+      if(v){
+        var op = f.opts.filter(function(x){ return x.v === v; })[0];
+        r = {expected:op.v, expectedLabel:op.l};
+        if(!op.ok) r.unverifiedValue = true;
+      }
+      break;
+    case "list":
+      if(v.mode !== "any"){
+        var vals = splitList(v.text, f.splitComma);
+        if(vals.length) r = {mode:v.mode, values:vals};
+      }
+      break;
+    case "textmode":
+      if(v.mode === "set") r = {mode:"must be set"};
+      else if(v.mode === "equals" && v.text.trim()) r = {mode:"must equal", value:v.text.trim()};
+      break;
+    case "multi":
+      if(v.mode !== "any" && v.sel.length){
+        r = {mode:v.mode, values:v.sel.slice()};
+        var bad = f.opts.filter(function(x){ return !x.ok && v.sel.indexOf(x.v) >= 0; });
+        if(bad.length) r.unverifiedValue = true;
+      }
+      break;
+    case "range":
+      if(v.mode !== "any" && v.a !== ""){
+        if(v.mode === "between" && v.b !== "") r = {mode:"between", min:Number(v.a), max:Number(v.b)};
+        else if(v.mode === "exactly") r = {mode:"exactly", amount:Number(v.a)};
+        else if(v.mode === "min") r = {mode:"at least", amount:Number(v.a)};
+        else if(v.mode === "max") r = {mode:"at most", amount:Number(v.a)};
+      }
+      break;
+    case "age":
+      if(v.mode === "exact" && v.min !== "" && v.max !== "") r = {min:Number(v.min), max:Number(v.max)};
+      break;
+    case "textcheck":
+      if(v.mode === "filled") r = {mode:"must not be empty"};
+      else if(v.mode === "equals" && v.text.trim()) r = {mode:"must equal", value:v.text.trim()};
+      break;
+    case "urlcheck":
+      if(v.mode === "filled") r = {mode:"must not be empty"};
+      else if(v.mode === "same") r = {mode:"same on every ad in the block"};
+      else if(v.mode === "equals"){
+        var urls = splitList(v.text, false);
+        if(urls.length) r = {mode:"must equal one of", values:urls, match: v.match === "prefix" ? "starts with" : "exact"};
+      }
+      break;
+    case "freq":
+      if(v.mode === "none") r = {expected:"no frequency cap"};
+      else if(v.mode === "cap" && v.n !== "" && v.d !== "") r = {maxImpressions:Number(v.n), perDays:Number(v.d)};
+      break;
+  }
+  if(!r) return null;
+  var out = {setting:f.label};
+  if(f.api) out.apiField = f.api;
+  Object.keys(r).forEach(function(k){ out[k] = r[k]; });
+  if(f.mayNotVerify) out.mayNotVerify = true;
+  return out;
+}
+function rulesFor(fields, store){
+  return fields.map(function(f){ return ruleFor(f, store); }).filter(Boolean);
+}
+
+function describe(r){
+  if(r.mode === "must not be empty") return "Must not be empty";
+  if(r.mode === "same on every ad in the block") return "Same on every ad in this block";
+  if(r.mode === "must equal one of") return "Must equal " + (r.values.length > 1 ? "one of: " : "") + r.values.join(" | ") + " (" + r.match + ")";
+  if(r.expectedLabel) return r.expectedLabel;
+  if(r.values) return (MODE_TEXT[r.mode] || r.mode) + ": " + r.values.join(", ");
+  if(r.mode === "between") return "Between " + r.min + " and " + r.max;
+  if(r.mode === "exactly") return "Exactly " + r.amount;
+  if(r.mode === "at least") return "At least " + r.amount;
+  if(r.mode === "at most") return "At most " + r.amount;
+  if(r.mode === "must be set") return "Must be set";
+  if(r.mode === "must equal") return "Must equal " + r.value;
+  if(r.maxImpressions != null) return "At most " + r.maxImpressions + " impressions every " + r.perDays + " days";
+  if(r.min != null && r.max != null) return r.min + " to " + r.max + (r.max >= 65 ? "+" : "");
+  if(r.compare === "contains") return "Contains \"" + r.expected + "\"";
+  return String(r.expected);
+}
+
+/* ---------- output ---------- */
+var INSTRUCTIONS = [
+  "You are running a read-only sanity check on one Meta ad campaign, using the Meta Ads tools in this chat.",
+  "",
+  "1. Do not create, update, pause, activate or delete anything. Read only.",
+  "2. Find the campaign. If campaign.id is given, look it up by that ID inside campaign.adAccount and confirm the name matches. Otherwise call ads_get_ad_accounts, search campaign.adAccount if one is given (or every account where Ads MCP is enabled if not), and say which accounts could not be searched. Use ads_get_ad_entities at level campaign with a name filter. If the name matches more than one campaign, or exists in more than one ad account, stop and ask me which one.",
+  "3. Before using any field in a query, confirm it with ads_get_field_context. If a field cannot be read, mark that rule CAN'T VERIFY. Never guess a value.",
+  "4. Campaign rules: compare each rule to the live campaign.",
+  "5. Ad set rules: each block in adSetBlocks applies to the ad sets under this campaign. If adSetName is given, match by nameMatch (exact or contains). If it is blank, the block applies to every ad set in the campaign. Respect campaign.adsetScope (active only, or all). Report every matching ad set separately. If a named ad set is not found, say so.",
+  "6. List rules: \"exactly\" means the live set equals the listed values, none missing and none extra. \"include\" means every listed value must be present, extras are allowed. \"none\" means none of the listed values may be present. Compare case-insensitively and show what is missing or extra.",
+  "7. Rules marked unverifiedValue use an option value that has not been seen in live tool output. Confirm the real value before reporting a FAIL, and say if the spelling differs.",
+  "8. Rules marked mayNotVerify may not be readable. If the field is not returned, report CAN'T VERIFY.",
+  "9. Bid strategy: treat the display label and the API value for the same strategy as equal (for example \"Highest volume\" and LOWEST_COST_WITHOUT_CAP), and say which spelling you saw.",
+  "10. Budget amounts are in the ad account's currency as returned by the tool (1000 means 1,000 in that currency), not minor units.",
+  "11. Budget level: if the campaign has no daily_budget or lifetime_budget, treat it as an ad set budget only if the ad sets show their own budgets. Otherwise report CAN'T VERIFY.",
+  "12. Ad rules: each block in adBlocks applies to ads under this campaign. If adName is given, match by nameMatch (exact or contains). If it is blank, the block applies to every ad in the campaign. Respect campaign.adsetScope: when it is active only, check only active ads in active ad sets. List the ads with ads_get_ad_entities at level ad, filtered by campaign (confirm the filter field with ads_get_field_context), and note each ad's creative_id. Then read the creatives with ads_get_creatives using creative_ids. Name every field you need in fields, including object_story_spec, asset_feed_spec, url_tags and degrees_of_freedom_spec, because those are only returned when named.",
+  "13. Where ad values live. Headline: creative title, else asset_feed_spec titles, else carousel card names (child_attachments name). Primary text: body, else asset_feed_spec bodies, else the text in object_story_spec. Description: description, else asset_feed_spec descriptions, else carousel card descriptions. \"must not be empty\" passes if at least one non-empty value exists. \"must equal\" passes if the expected text is among the live values (ignore leading and trailing spaces). Say in the Actual column where you found the value. A stored description may not be displayed in some placements: report what is stored.",
+  "14. Destination. Website URL: link_url, else asset_feed_spec link_urls, else the link in object_story_spec or the carousel cards. Deep link: the deep link URL in the creative's call-to-action data (look through object_story_spec call_to_action value fields). \"must equal one of\" passes if the live value matches ANY listed value: for exact, compare ignoring a trailing slash and the case of the host; for starts with, the live value must begin with a listed value. \"same on every ad in the block\" passes if every matching ad has the same value, and on failure list each distinct value with the ads that use it. If no returned field contains a deep link, report CAN'T VERIFY (not FAIL) unless the tool shows the field as empty.",
+  "15. Other ad rules. Call to action: call_to_action_type, else the call_to_action in object_story_spec. UTM parameters: url_tags must be non-empty; if url_tags is empty, look for utm_ parameters in the link URLs, pass if found there, and say where you found them. Facebook Page \"must be connected\": page_id is present. Instagram account \"must be connected\": instagram_user_id is present. Creative media: image_hash, image_url, video_id or thumbnail_url is present; if the creative has product_set_id it is catalogue-sourced, so report PASS and write \"catalogue-sourced\" in Actual. Product set: the creative's product_set_id (ID or name resolved through the catalogue tools). Multi-advertiser ads: use it only if a returned field clearly shows the setting (for example degrees_of_freedom_spec or advantage_plus_creative_enhancements); otherwise report CAN'T VERIFY. Never guess.",
+  "16. Work silently. Do not describe your steps or tool calls. Output only the report below, nothing before or after it. The only exception is step 2, where you must stop and ask if the campaign name is ambiguous.",
+  "17. Report format, in this exact order, using markdown tables:",
+  "",
+  "A. Verdict line, one of:",
+  "   ✅ ALL CHECKS PASSED – <campaign name> (<account name>)",
+  "   ❌ <N> FAILED, <N> CAN'T VERIFY, <N> PASSED – <campaign name> (<account name>)",
+  "",
+  "B. Summary table with columns Level | ✅ Passed | ❌ Failed | ⚠️ Can't verify. One row for the campaign, one per ad set, and one per ad.",
+  "",
+  "C. Detail tables, one per level (the campaign, then each ad set, then each ad), each with the title \"<Level>: <name>\" and the columns Setting | Must be | Actual | Result. Result is exactly ✅ PASS, ❌ FAIL or ⚠️ CAN'T VERIFY. List every rule that was checked, with failures first, then can't verify, then passes. If more than 10 ads were checked, give full tables only for ads with a failure or a can't verify, and list the fully passing ads in one line.",
+  "",
+  "Formatting: use plain wording and show labels such as \"Conversions\" rather than API codes (put the API code in brackets only on failures). Keep every cell short. Do not suggest or make changes unless I ask."
+].join("\n");
+
+function build(){
+  var c = state.campaign;
+  var campaignName = (c.name || "").trim();
+  var acct = findAccount(c.adAccount);
+  var match = acct ? acct.campaigns.filter(function(x){ return x[1] === campaignName; })[0] : null;
+  var adAccount;
+  if(acct) adAccount = {id:acct.id, name:acct.name};
+  else if((c.adAccount || "").trim()) adAccount = {text:c.adAccount.trim()};
+  var payload = {
+    campaign: {
+      adAccount: adAccount,
+      id: match ? match[0] : undefined,
+      name: campaignName,
+      adsetScope: c.adsetScope,
+      rules: rulesFor(CAMPAIGN_RULES, c)
+    },
+    adSetBlocks: state.adsets.map(function(a){
+      return {
+        adSetName: (a.name || "").trim(),
+        nameMatch: a.nameMatch,
+        rules: rulesFor(ADSET, a)
+      };
+    }).filter(function(b){ return b.rules.length > 0; }),
+    adBlocks: state.ads.map(function(a){
+      return {
+        adName: (a.name || "").trim(),
+        nameMatch: a.nameMatch,
+        rules: rulesFor(AD, a)
+      };
+    }).filter(function(b){ return b.rules.length > 0; })
+  };
+  var text = [
+    "META CAMPAIGN CHECK REQUEST",
+    "Generated: " + new Date().toISOString(),
+    "Campaign: " + (campaignName || "(not set)") + (acct ? "  |  Account: " + acct.name + " (" + acct.id + ")" : ""),
+    "",
+    "INSTRUCTIONS FOR CLAUDE",
+    INSTRUCTIONS,
+    "",
+    "RULES (JSON)",
+    JSON.stringify(payload, null, 2),
+    ""
+  ].join("\n");
+  var warnings = [];
+  if(!campaignName) warnings.push("Enter a campaign name on the Campaign tab.");
+  if(SNAP && !acct) warnings.push("Choose an ad account on the Campaign tab.");
+  var counts = {
+    campaign: payload.campaign.rules.length,
+    adset: payload.adSetBlocks.reduce(function(n, b){ return n + b.rules.length; }, 0),
+    ad: payload.adBlocks.reduce(function(n, b){ return n + b.rules.length; }, 0)
+  };
+  return {text:text, name:campaignName, acct:acct, match:match, payload:payload, counts:counts, warnings:warnings};
+}
+
+/* ---------- views ---------- */
+var panels = {
+  campaign: document.getElementById("panel-campaign"),
+  adset: document.getElementById("panel-adset"),
+  ad: document.getElementById("panel-ad"),
+  output: document.getElementById("panel-output")
+};
+var current = "campaign";
+
+function renderCampaign(){
+  var p = panels.campaign;
+  p.textContent = "";
+  p.append(renderTarget());
+  var card = el("div", {class:"card"},
+    el("h2", {}, "Campaign rules"),
+    el("p", {class:"lead"}, "Leave a setting on Any to skip it."));
+  renderGroups(CAMPAIGN_RULES, state.campaign).forEach(function(g){ card.append(g); });
+  p.append(card);
+}
+function renderAdsets(){
+  var p = panels.adset;
+  p.textContent = "";
+  state.adsets.forEach(function(store, i){
+    var head = el("h2", {}, "Ad set " + (i + 1));
+    if(state.adsets.length > 1){
+      head.append(el("button", {class:"link", type:"button", onclick:function(){
+        state.adsets.splice(i, 1); changed(); renderAdsets();
+      }}, "Remove"));
+    }
+    var card = el("div", {class:"card"}, head,
+      el("p", {class:"lead"}, i === 0 ? "Rules for the ad sets you name below. Add another block for ad sets that should follow different rules." : "A separate rule set for other ad sets in the same campaign."));
+    renderGroups(ADSET, store).forEach(function(g){ card.append(g); });
+    p.append(card);
+  });
+  p.append(el("button", {class:"btn", type:"button", onclick:function(){
+    state.adsets.push(blankStore(ADSET)); changed(); renderAdsets();
+    window.scrollTo(0, document.body.scrollHeight);
+  }}, "+ Add another ad set"));
+}
+
+function renderAds(){
+  var p = panels.ad;
+  p.textContent = "";
+  state.ads.forEach(function(store, i){
+    var head = el("h2", {}, "Ad rules " + (i + 1));
+    if(state.ads.length > 1){
+      head.append(el("button", {class:"link", type:"button", onclick:function(){
+        state.ads.splice(i, 1); changed(); renderAds();
+      }}, "Remove"));
+    }
+    var card = el("div", {class:"card"}, head,
+      el("p", {class:"lead"}, i === 0 ? "Rules for the ads you name below. Leave the name blank to check every ad in the campaign. Add another block for ads that should follow different rules." : "A separate rule set for other ads in the same campaign."));
+    renderGroups(AD, store).forEach(function(g){ card.append(g); });
+    p.append(card);
+  });
+  p.append(el("button", {class:"btn", type:"button", onclick:function(){
+    state.ads.push(blankStore(AD)); changed(); renderAds();
+    window.scrollTo(0, document.body.scrollHeight);
+  }}, "+ Add another ad rule block"));
+}
+
+function rulesTable(rules){
+  if(!rules.length) return el("div", {class:"empty"}, "No rules set. Everything is on Any.");
+  var tb = el("tbody");
+  rules.forEach(function(r){
+    var first = el("td", {}, r.setting);
+    if(r.mayNotVerify) first.append(el("span", {class:"tag"}, "may not be readable"));
+    var second = el("td", {}, describe(r));
+    if(r.unverifiedValue) second.append(el("span", {class:"tag"}, "unverified value"));
+    tb.append(el("tr", {}, first, second));
+  });
+  return el("table", {class:"rules"}, el("thead", {}, el("tr", {}, el("th", {}, "Setting"), el("th", {}, "Must be"))), tb);
+}
+function stat(label, value){
+  return el("div", {class:"stat"}, el("small", {}, label), el("span", {}, value));
+}
+function renderOutput(){
+  var b = build();
+  var warn = document.getElementById("out-warn");
+  warn.textContent = "";
+  if(b.warnings.length){
+    var ul = el("ul");
+    b.warnings.forEach(function(w){ ul.append(el("li", {}, w)); });
+    warn.append(el("div", {class:"note"}, "Before you copy:", ul));
+  }
+  var ready = b.warnings.length === 0;
+  [].forEach.call(document.querySelectorAll(".js-copy"), function(btn){ btn.disabled = !ready; });
+  document.getElementById("btn-download").disabled = !ready;
+  document.getElementById("copy-hint").textContent = ready ? "" : b.warnings[0];
+
+  var sum = document.getElementById("summary");
+  sum.textContent = "";
+  sum.append(
+    stat("Account", b.acct ? acctLabel(b.acct) : (state.campaign.adAccount.trim() || "Not chosen")),
+    stat("Campaign", (b.name || "Not set") + (b.match ? " (ID " + b.match[0] + ")" : "")),
+    stat("Ad sets checked", state.campaign.adsetScope === "all" ? "All ad sets" : "Active ad sets only"),
+    stat("Rules", b.counts.campaign + " campaign, " + b.counts.adset + " ad set, " + b.counts.ad + " ad")
+  );
+
+  var rv = document.getElementById("review");
+  rv.textContent = "";
+  rv.append(el("div", {class:"card"}, el("h2", {}, "Campaign rules"), rulesTable(b.payload.campaign.rules)));
+  if(!b.payload.adSetBlocks.length){
+    rv.append(el("div", {class:"card"}, el("h2", {}, "Ad set rules"), el("div", {class:"empty"}, "No ad set rules set.")));
+  }
+  b.payload.adSetBlocks.forEach(function(blk, i){
+    var title = blk.adSetName
+      ? "Ad set: " + blk.adSetName + (blk.nameMatch === "contains" ? " (name contains)" : " (exact name)")
+      : "Ad sets: every ad set in the campaign";
+    rv.append(el("div", {class:"card"}, el("h2", {}, title), rulesTable(blk.rules)));
+  });
+  if(!b.payload.adBlocks.length){
+    rv.append(el("div", {class:"card"}, el("h2", {}, "Ad rules"), el("div", {class:"empty"}, "No ad rules set.")));
+  }
+  b.payload.adBlocks.forEach(function(blk){
+    var title = blk.adName
+      ? "Ad: " + blk.adName + (blk.nameMatch === "contains" ? " (name contains)" : " (exact name)")
+      : "Ads: every ad in the campaign";
+    rv.append(el("div", {class:"card"}, el("h2", {}, title), rulesTable(blk.rules)));
+  });
+  document.getElementById("out").textContent = b.text;
+}
+function badges(){
+  var b = build();
+  document.getElementById("n-campaign").textContent = b.counts.campaign;
+  document.getElementById("n-adset").textContent = b.counts.adset;
+  document.getElementById("n-ad").textContent = b.counts.ad;
+}
+function changed(){
+  save();
+  badges();
+  if(current === "output") renderOutput();
+}
+function show(tab){
+  current = tab;
+  Object.keys(panels).forEach(function(k){ panels[k].hidden = k !== tab; });
+  [].forEach.call(document.querySelectorAll(".tab"), function(t){
+    t.setAttribute("aria-selected", t.dataset.tab === tab ? "true" : "false");
+  });
+  if(tab === "output") renderOutput();
+  window.scrollTo(0, 0);
+}
+
+[].forEach.call(document.querySelectorAll(".tab"), function(t){
+  t.addEventListener("click", function(){ show(t.dataset.tab); });
+});
+
+function fileName(name){
+  var slug = (name || "campaign").replace(/[^a-z0-9]+/gi, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "campaign";
+  return "check_" + slug + ".txt";
+}
+[].forEach.call(document.querySelectorAll(".js-copy"), function(btn){
+  var label = btn.textContent;
+  btn.addEventListener("click", function(){
+    var b = build();
+    function done(msg){
+      btn.textContent = msg;
+      setTimeout(function(){ btn.textContent = label; }, 1800);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(b.text).then(function(){ done("Copied"); }, function(){ fallbackCopy(b.text, done); });
+    } else fallbackCopy(b.text, done);
+  });
+});
+function fallbackCopy(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.append(ta);
+  ta.select();
+  var ok = false;
+  try{ ok = document.execCommand("copy"); }catch(e){}
+  ta.remove();
+  done(ok ? "Copied" : "Copy failed: open \"File for Claude\" and copy it by hand");
+}
+document.getElementById("btn-download").addEventListener("click", function(){
+  var b = build();
+  var blob = new Blob([b.text], {type:"text/plain"});
+  var url = URL.createObjectURL(blob);
+  var a = el("a", {href:url, download:fileName(b.name)});
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+});
+document.getElementById("btn-reset").addEventListener("click", function(){
+  if(!window.confirm("Clear every setting on this page?")) return;
+  state = {campaign: blankStore(CAMPAIGN_ALL), adsets: [blankStore(ADSET)], ads: [blankStore(AD)]};
+  save();
+  renderCampaign();
+  renderAdsets();
+  renderAds();
+  badges();
+  show("campaign");
+});
+
+/* ----- help drawer ----- */
+(function(){
+  var drawer = document.getElementById("help-drawer");
+  var scrim = document.getElementById("help-scrim");
+  var openBtn = document.getElementById("help-open");
+  var closeBtn = document.getElementById("help-close");
+  function setOpen(on){
+    drawer.classList.toggle("open", on);
+    scrim.classList.toggle("open", on);
+    drawer.setAttribute("aria-hidden", on ? "false" : "true");
+    openBtn.setAttribute("aria-expanded", on ? "true" : "false");
+    (on ? closeBtn : openBtn).focus();
+  }
+  openBtn.addEventListener("click", function(){ setOpen(true); });
+  closeBtn.addEventListener("click", function(){ setOpen(false); });
+  scrim.addEventListener("click", function(){ setOpen(false); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && drawer.classList.contains("open")) setOpen(false);
+  });
+})();
+
+load();
+renderCampaign();
+renderAdsets();
+renderAds();
+badges();
+})();
+</script>
+</body>
+</html>

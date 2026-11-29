@@ -1,0 +1,5 @@
+# Real account and campaign data - never commit
+snapshot.js
+.vercel
+node_modules
+.DS_Store
